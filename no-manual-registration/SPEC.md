@@ -152,8 +152,9 @@ ID=00000000-0000-0000-0000-000000000000
 
     The output has neither `catalog.register-entity` nor `catalog.unregister-entity`, and
     still has `catalog.query-catalog-entities`.
-11. **MCP cannot call them by name.** Run this only with the change applied, because
-    without it the call is a real registration request:
+11. **MCP cannot call them by name.** By hand, run this only with the change applied,
+    because without it the call is a real registration request. The test run against `main`
+    in criterion 13 is the exception.
 
     ```sh
     curl -s -X POST http://localhost:7007/api/mcp-actions/v1 -H "$AUTH" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"catalog.register-entity","arguments":{"locationUrl":"https://github.com/backstage/backstage/blob/master/catalog-info.yaml"}}}' | sed -n 's/^data: //p' | jq -c '.result'
@@ -170,7 +171,9 @@ ID=00000000-0000-0000-0000-000000000000
     refused. Each assertion about changed behavior fails on the code before this change.
     The pull request description must contain both of these:
     - The results of the new tests run against `main`, meaning with the test files applied
-      to `main` without the rest of the change: which failed and which passed.
+      to `main` without the rest of the change: which failed and which passed. In the run
+      against main, the register call from criterion 11 succeeds. That is acceptable: the
+      in-memory database drops it on restart.
     - For the `[::1]` check, either a link to a CI run that fails without the `host`
       setting, or a statement that CI cannot show it. The check fails without the setting
       on macOS, but the CI runner is unchecked.
