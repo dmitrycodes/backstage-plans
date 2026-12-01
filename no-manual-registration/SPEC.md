@@ -142,12 +142,25 @@ ID=00000000-0000-0000-0000-000000000000
    `http://localhost:3000/create` shows "Register Existing Component".
 9. **The unregister menu item is gone.** On
    `http://localhost:3000/catalog/default/component/backstage`, the entity page's overflow
-   menu has no "Unregister entity" item and still has its other items.
-10. **MCP does not offer the write actions.** A `tools/list` request to
-    `http://localhost:7007/api/mcp-actions/v1` lists neither `catalog.register-entity` nor
-    `catalog.unregister-entity`, and still lists `catalog.query-catalog-entities`.
-11. **MCP cannot call them by name.** A `tools/call` request for `catalog.register-entity`
-    returns an error saying the action was not found.
+   menu has no "Unregister entity" item and still has "Inspect entity" and "Copy entity
+   URL".
+10. **MCP does not offer the write actions.** This lists the tool names:
+
+    ```sh
+    curl -s -X POST http://localhost:7007/api/mcp-actions/v1 -H "$AUTH" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | sed -n 's/^data: //p' | jq -r '.result.tools[].name'
+    ```
+
+    The output has neither `catalog.register-entity` nor `catalog.unregister-entity`, and
+    still has `catalog.query-catalog-entities`.
+11. **MCP cannot call them by name.** Run this only with the change applied, because
+    without it the call is a real registration request:
+
+    ```sh
+    curl -s -X POST http://localhost:7007/api/mcp-actions/v1 -H "$AUTH" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"catalog.register-entity","arguments":{"locationUrl":"https://github.com/backstage/backstage/blob/master/catalog-info.yaml"}}}' | sed -n 's/^data: //p' | jq -c '.result'
+    ```
+
+    The result has `"isError":true` and the text
+    `NotFoundError: Action "catalog.register-entity" not found`.
 12. **The backend listens on IPv4 loopback only.**
     `lsof -nP -iTCP:7007 -sTCP:LISTEN` shows `127.0.0.1:7007` and no `*:7007`. A request to
     `http://[::1]:7007` is refused, while the app at `http://localhost:3000` still signs in
@@ -155,8 +168,12 @@ ID=00000000-0000-0000-0000-000000000000
 13. **Tests cover the change.** Playwright tests under `packages/app/e2e-tests/` assert
     criteria 1–5 and 7–11, and for criterion 12 that a request to `http://[::1]:7007` is
     refused. Each assertion about changed behavior fails on the code before this change.
-    Confirm that the `[::1]` test fails in CI without the `host` setting. It does on macOS,
-    but the CI runner is unchecked. If CI cannot show it, say so in the pull request.
+    The pull request description must contain both of these:
+    - The results of the new tests run against `main`, meaning with the test files applied
+      to `main` without the rest of the change: which failed and which passed.
+    - For the `[::1]` check, either a link to a CI run that fails without the `host`
+      setting, or a statement that CI cannot show it. The check fails without the setting
+      on macOS, but the CI runner is unchecked.
 14. **Nothing else moved.** `git diff --stat main` shows no change under `examples/` or to
     `app-config.production.yaml`.
 15. **Definition of done.** `yarn tsc`, `yarn lint:all`, `yarn prettier:check`,

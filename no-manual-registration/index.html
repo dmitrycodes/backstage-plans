@@ -231,6 +231,9 @@
   .themebar button:hover { color: var(--ink); }
   .themebar button[aria-pressed="true"] { background: var(--teal-bg); color: var(--teal); }
   .themebar button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  ol.steps ul.nested { padding-left: 18px; margin: 8px 0 0; }
+  ol.steps ul.nested li { counter-increment: none; list-style: disc; padding: 4px 0; border: none; }
+  ol.steps ul.nested li::before { content: none; }
 </style>
 
 <!-- ============================ HEADER ============================ -->
@@ -349,11 +352,11 @@ ID=00000000-0000-0000-0000-000000000000</pre></div></figure>
 <li><b>The plugin is gone.</b> <code>grep plugin-catalog-import packages/app/package.json</code> finds nothing, and <code>yarn install --immutable</code> succeeds.</li>
 <li><b>The registration page is gone.</b> <code>http://localhost:3000/catalog-import</code> shows the app's not-found page.</li>
 <li><b>The register entry points are gone.</b> Neither the sidebar nor the templates page at <code>http://localhost:3000/create</code> shows "Register Existing Component".</li>
-<li><b>The unregister menu item is gone.</b> On <code>http://localhost:3000/catalog/default/component/backstage</code>, the entity page's overflow menu has no "Unregister entity" item and still has its other items.</li>
-<li><b>MCP does not offer the write actions.</b> A <code>tools/list</code> request to <code>http://localhost:7007/api/mcp-actions/v1</code> lists neither <code>catalog.register-entity</code> nor <code>catalog.unregister-entity</code>, and still lists <code>catalog.query-catalog-entities</code>.</li>
-<li><b>MCP cannot call them by name.</b> A <code>tools/call</code> request for <code>catalog.register-entity</code> returns an error saying the action was not found.</li>
+<li><b>The unregister menu item is gone.</b> On <code>http://localhost:3000/catalog/default/component/backstage</code>, the entity page's overflow menu has no "Unregister entity" item and still has "Inspect entity" and "Copy entity URL".</li>
+<li><b>MCP does not offer the write actions.</b> This lists the tool names:<figure><div class="codewrap"><pre>curl -s -X POST http://localhost:7007/api/mcp-actions/v1 -H "$AUTH" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | sed -n 's/^data: //p' | jq -r '.result.tools[].name'</pre></div></figure>The output has neither <code>catalog.register-entity</code> nor <code>catalog.unregister-entity</code>, and still has <code>catalog.query-catalog-entities</code>.</li>
+<li><b>MCP cannot call them by name.</b> Run this only with the change applied, because without it the call is a real registration request:<figure><div class="codewrap"><pre>curl -s -X POST http://localhost:7007/api/mcp-actions/v1 -H "$AUTH" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"catalog.register-entity","arguments":{"locationUrl":"https://github.com/backstage/backstage/blob/master/catalog-info.yaml"}}}' | sed -n 's/^data: //p' | jq -c '.result'</pre></div></figure>The result has <code>"isError":true</code> and the text <code>NotFoundError: Action "catalog.register-entity" not found</code>.</li>
 <li><b>The backend listens on IPv4 loopback only.</b> <code>lsof -nP -iTCP:7007 -sTCP:LISTEN</code> shows <code>127.0.0.1:7007</code> and no <code>*:7007</code>. A request to <code>http://[::1]:7007</code> is refused, while the app at <code>http://localhost:3000</code> still signs in as guest and lists the catalog.</li>
-<li><b>Tests cover the change.</b> Playwright tests under <code>packages/app/e2e-tests/</code> assert criteria 1–5 and 7–11, and for criterion 12 that a request to <code>http://[::1]:7007</code> is refused. Each assertion about changed behavior fails on the code before this change. Confirm that the <code>[::1]</code> test fails in CI without the <code>host</code> setting. It does on macOS, but the CI runner is unchecked. If CI cannot show it, say so in the pull request.</li>
+<li><b>Tests cover the change.</b> Playwright tests under <code>packages/app/e2e-tests/</code> assert criteria 1–5 and 7–11, and for criterion 12 that a request to <code>http://[::1]:7007</code> is refused. Each assertion about changed behavior fails on the code before this change. The pull request description must contain both of these:<ul class="nested"><li>The results of the new tests run against <code>main</code>, meaning with the test files applied to <code>main</code> without the rest of the change: which failed and which passed.</li><li>For the <code>[::1]</code> check, either a link to a CI run that fails without the <code>host</code> setting, or a statement that CI cannot show it. The check fails without the setting on macOS, but the CI runner is unchecked.</li></ul></li>
 <li><b>Nothing else moved.</b> <code>git diff --stat main</code> shows no change under <code>examples/</code> or to <code>app-config.production.yaml</code>.</li>
 <li><b>Definition of done.</b> <code>yarn tsc</code>, <code>yarn lint:all</code>, <code>yarn prettier:check</code>, <code>CI=true yarn test:all</code> and <code>CI=true yarn test:e2e</code> all pass.</li>
 </ol>
@@ -385,7 +388,7 @@ ID=00000000-0000-0000-0000-000000000000</pre></div></figure>
 </section>
 
 <footer>
-  <div class="wrap">No manual registration — declared locations are the only way into the catalog<br>Generated 2026-12-01 16:45 CET</div>
+  <div class="wrap">No manual registration — declared locations are the only way into the catalog<br>Generated 2026-12-01 16:56 CET</div>
 </footer>
 
 <!-- ============================ THEME TOGGLE ============================ -->
