@@ -20,6 +20,17 @@ directory is either an input to it or generated from it.
 
 The `index.html` rendered from a spec by `/to-website`. Generated, never hand-written.
 
+### Declared location
+
+A catalog source written in a config file and changed only by commit.
+_Avoid_: static registration, manual location
+
+### Runtime registration
+
+Adding a source to a running catalog, whoever asks: a person in the UI, an API call, an
+agent or a template run. Writing a declared location is not one.
+_Avoid_: manual registration (ambiguous with editing config)
+
 ## Example plan terms
 
 Added by the grilling in `example-plan/`. Delete this section together with `example-plan/`.
