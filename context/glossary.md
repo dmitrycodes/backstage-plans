@@ -4,9 +4,6 @@ The canonical terminology for the plans in this repo, shared across every plan. 
 sharpen a term whenever it is resolved during a `/grill-me` session. Format and rules:
 `.agents/skills/grill-me/GLOSSARY-FORMAT.md`.
 
-Seed this with the three or four terms your team argues about most, then let `/grill-me`
-grow it.
-
 ## Language
 
 ### Plan

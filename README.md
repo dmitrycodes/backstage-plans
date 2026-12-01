@@ -1,19 +1,10 @@
-# spec-driven-development
+# backstage-plans
 
-A template repository for **spec-driven development: reviewing plans instead of pull requests.**
+Plans for [`dmitrycodes/backstage`](https://github.com/dmitrycodes/backstage), written and
+reviewed before any code. A personal project.
 
-Humans own the intent. Agents own the delivery.
-
-![The spec-driven development pipeline: humans own the plan, agents own the delivery](docs/pipeline.png)
-
-## Why
-
-Coding agents write more code than a team can review. And if you hand a model the
-decisions, you get an average product. So the review moves to the plan: people argue
-about it, decide and merge it, then agents implement against the agreed spec.
-
-This repo is where those plans live. Fork it and your team
-has the whole workflow. No install step: the skills are committed here.
+Based on the [`giantswarm/spec-driven-development`](https://github.com/giantswarm/spec-driven-development)
+template, with its history kept.
 
 ## What a plan is
 
@@ -24,7 +15,10 @@ One directory per plan, reviewed as one pull request:
 - dated artifacts: grilling logs, research, security reviews, ground-truth reports, contrarian
   verdicts
 
-See [`example-plan/`](./example-plan) for a complete one.
+A plan is approved when its pull request is merged to `main`.
+
+See [`example-plan/`](./example-plan) for a complete one. It comes from the template and is
+fictional.
 
 ## The workflow
 
@@ -43,28 +37,12 @@ See [`example-plan/`](./example-plan) for a complete one.
 | `/to-website` | Renders `index.html` for reviewers |
 | `/to-issues` | Optional: splits the plan into GitHub issues |
 
-A typical plan takes a few hours. We recommend grilling in pairs, so decisions get argued
-rather than taken alone.
-
 **When to plan:** if a change contains a decision someone could disagree with, it gets a
 plan. Bumps and obvious fixes don't.
 
-**A plan is a baseline, not a contract.** Update, replace or abandon it when you learn more.
+## Credits and licence
 
-## Getting started
-
-See [SETUP.md](./SETUP.md), about ten minutes. Then read the example plan and run one real
-change through `/plan`. Before handing specs to agents, make sure they have tests they can
-run and a local environment to try things in.
-
-## The skills
-
-`plan`, `security-review`, `ground-truth`, `contrarian` and `to-website` are original to this
-repo.
-`grill-me`, `to-spec`, `to-issues` and `research` are customized copies from
-[Matt Pocock's skills](https://github.com/mattpocock/skills). See
-[`.agents/skills/UPSTREAM.md`](./.agents/skills/UPSTREAM.md) before pulling upstream
-changes. Agent conventions live in `AGENTS.md`.
-
-Built by Giant Swarm's Agent Platform Team. MIT licensed, see [LICENSE](./LICENSE) and
-[THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
+The workflow and skills come from the template. `grill-me`, `to-spec`, `to-issues` and
+`research` are customized copies from [Matt Pocock's skills](https://github.com/mattpocock/skills);
+see [`.agents/skills/UPSTREAM.md`](./.agents/skills/UPSTREAM.md). See [LICENSE](./LICENSE)
+and [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
